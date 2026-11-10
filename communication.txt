@@ -1,0 +1,2 @@
+I have begun work on the API on the Java side, I intend to connect said API on the Python side.
+I recommend begining on the Agent itself, remember to make a new branch.
