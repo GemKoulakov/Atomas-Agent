@@ -4,7 +4,7 @@ import java.awt.*;
 
 public class Constants {
 
-    public static final String DATA_FILE = "res/AtomData.txt";
+    public static final String DATA_FILE = "AtomasCORE/res/AtomData.txt";
 
     //Atoms constants
     public static final int N_START_ATOMS = 6;

@@ -1,2 +1,4 @@
-I have begun work on the API on the Java side, I intend to connect said API on the Python side.
-I recommend begining on the Agent itself, remember to make a new branch.
+The API is finished, you can begin working on the agent in agent.py
+The current setup just returns 0
+
+To run API, first run API.py followed by Main.java

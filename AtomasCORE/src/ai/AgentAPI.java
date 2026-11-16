@@ -14,11 +14,20 @@ public class AgentAPI implements AI  {
         this.client= HttpClient.newHttpClient();
     }
 
-    @Override public int getMove(State state) {
+    @Override 
+    public int getMove(State state) {
+
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
         List<Integer> board = state.getBoardElements();
         Integer CenterAtom = state.getCentreElement();
+        Integer moves = state.getNumberOfMoves();
         
-        String json= "{\"board\":" + board + ",\"centre\":" + CenterAtom + "}";
+        String json= "{\"board\":" + board + ",\"center\":" + CenterAtom + ",\"moves\":" + moves + "}";
         System.out.println(json);
 
         HttpRequest request= HttpRequest.newBuilder()
@@ -32,6 +41,7 @@ public class AgentAPI implements AI  {
             String body= response.body();
             System.out.println("Python response: " + body);
             int move = Integer.parseInt(body.replaceAll("[^0-9-]", ""));
+            System.out.println(move);
             return move;
         }catch (Exception e) {
             throw new RuntimeException("Failed to communicate with Python API", e);
