@@ -1,26 +1,26 @@
-from flask import Flask, jsonify, request
+
+from flask import Flask, request
 from Agent.agent import get_move
 
-app= Flask(__name__)
-agent= "Agent//agent.py"
+app = Flask(__name__)
+
 
 @app.route("/move", methods=["POST"])
 def receive_data():
-    data= request.get_json()
+    data = request.get_json()
 
     try:
-        move= get_move(data["board"], data["center"], data["moves"])
-        response= {
-            "status": "success",
-            "reply": move
-        }
-    except Exception:        
-        response= {
-            "status": "success",
-            "error": "Type of 'data' does not match required type for 'get_move(list, int, bool)"
-        }
+        move = get_move(
+            data["board"],
+            data["center"],
+            data["moves"]
+        )
+        return str(move), 200
 
-    return jsonify(response), 200
+    except Exception as error:
+        app.logger.exception("Agent failed")
+        return str(error), 500
+
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8000)
+    app.run(host="127.0.0.1", port=8000)
