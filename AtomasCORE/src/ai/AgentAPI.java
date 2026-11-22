@@ -18,12 +18,6 @@ public class AgentAPI implements AI  {
 
     @Override 
     public int getMove(State state) {
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
         List<Integer> board = state.getBoardElements();
         Integer CenterAtom = state.getCentreElement();
         Integer moves = state.getNumberOfMoves();

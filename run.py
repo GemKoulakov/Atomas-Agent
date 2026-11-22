@@ -4,6 +4,7 @@ import sys
 
 agent = sys.argv[1] if len(sys.argv) > 1 else "RandomAI"
 close_on_game_over = sys.argv[2].lower() == "true" if len(sys.argv) > 2 else False
+show_visual = sys.argv[3].lower() == "true" if len(sys.argv) > 3 else False
 
 root_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -18,7 +19,7 @@ api_process = subprocess.Popen(
 # Start the game
 try:
     subprocess.run(
-        ["java", "-cp", os.path.join("AtomasCORE", "out"), "controller.Main", agent, str(close_on_game_over).lower()],
+        ["java", "-cp", os.path.join("AtomasCORE", "out"), "controller.Main", agent, str(close_on_game_over).lower(), str(show_visual).lower()],
         cwd=root_dir,
         check=True
     )
