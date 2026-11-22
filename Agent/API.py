@@ -1,8 +1,12 @@
 
 from flask import Flask, request
 from Agent import agent
+import logging
 
 app = Flask(__name__)
+
+log = logging.getLogger("werkzeug")
+log.setLevel(logging.ERROR)
 
 @app.route("/move", methods=["POST"])
 def receive_data():

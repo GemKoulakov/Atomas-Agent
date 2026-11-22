@@ -147,7 +147,11 @@ public class Main {
         }
         System.out.println("GAME OVER");
         System.out.println(game);
-        if(closeOnGameOver):
-            SwingUtilities.invokeLater(() -> frameRef[0].dispose());
+        if (closeOnGameOver) {
+            SwingUtilities.invokeLater(() -> {
+                frameRef[0].dispose();
+                System.exit(0);
+            });
+        }
     }
 }

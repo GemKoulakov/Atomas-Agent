@@ -32,7 +32,7 @@ public class AgentAPI implements AI  {
                     "\",\"board\":" + board +
                     ",\"center\":" + CenterAtom +
                     ",\"moves\":" + moves + "}";
-        System.out.println(json);
+        //System.out.println(json);
 
         HttpRequest request= HttpRequest.newBuilder()
             .uri(URI.create("http://localhost:8000/move"))
@@ -43,7 +43,7 @@ public class AgentAPI implements AI  {
         try {
             HttpResponse<String> response= client.send(request, HttpResponse.BodyHandlers.ofString());
             String body= response.body();
-            System.out.println("Python response: " + body);
+            //System.out.println("Python response: " + body);
             int move = Integer.parseInt(body.replaceAll("[^0-9-]", ""));
             System.out.println(move);
             return move;

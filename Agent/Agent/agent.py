@@ -1,4 +1,4 @@
-class BasicAgent:
+class HeuristicAgent:
     def get_move(board: list, center: int, moves: int) -> int:
         """Choose a legal move using a simple heuristic."""
 
