@@ -15,8 +15,7 @@ import java.util.Stack;
 
 public class Main {
     public static void main(String[] args) {
-
-        final AI ai = new AgentAPI();
+        final JFrame[] frameRef = new JFrame[1];
         final boolean auto = true;
 
         final int[] clickIndices = new int[] {-2, -2};
@@ -25,6 +24,16 @@ public class Main {
 
         final Stack<State> undoStack = new Stack<>();
         final Stack<State> redoStack = new Stack<>();
+
+        String agentName = args.length > 0 ? args[0] : "RandomAI";
+        boolean closeOnGameOver = args.length > 1 ? Boolean.parseBoolean(args[1]): false;
+        AI ai;
+
+        if (agentName.equals("RandomAI")) {
+            ai = new RandomAI();
+        } else {
+            ai = new AgentAPI(agentName);
+}
 
         undoStack.push(game.copy());
 
@@ -74,6 +83,8 @@ public class Main {
         });
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Puzzle");
+            frameRef[0] = frame;
+
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setBounds(100, 100, 500, 600);
             frame.add(gp);
@@ -136,5 +147,7 @@ public class Main {
         }
         System.out.println("GAME OVER");
         System.out.println(game);
+        if(closeOnGameOver):
+            SwingUtilities.invokeLater(() -> frameRef[0].dispose());
     }
 }

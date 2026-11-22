@@ -9,14 +9,15 @@ import java.util.List;
 
 public class AgentAPI implements AI  {
     private final HttpClient client;
+    private final String agent;
 
-    public AgentAPI() {
+    public AgentAPI(String agentName) {
+        this.agent= agentName;
         this.client= HttpClient.newHttpClient();
     }
 
     @Override 
     public int getMove(State state) {
-
         try {
             Thread.sleep(1000);
         } catch (InterruptedException e) {
@@ -27,7 +28,10 @@ public class AgentAPI implements AI  {
         Integer CenterAtom = state.getCentreElement();
         Integer moves = state.getNumberOfMoves();
         
-        String json= "{\"board\":" + board + ",\"center\":" + CenterAtom + ",\"moves\":" + moves + "}";
+        String json = "{\"agent\":\"" + agent +
+                    "\",\"board\":" + board +
+                    ",\"center\":" + CenterAtom +
+                    ",\"moves\":" + moves + "}";
         System.out.println(json);
 
         HttpRequest request= HttpRequest.newBuilder()

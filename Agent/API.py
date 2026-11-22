@@ -1,16 +1,18 @@
 
 from flask import Flask, request
-from Agent.agent import get_move
+from Agent import agent
 
 app = Flask(__name__)
-
 
 @app.route("/move", methods=["POST"])
 def receive_data():
     data = request.get_json()
 
     try:
-        move = get_move(
+        agent_name= data["agent"]
+        selected_agent= getattr(agent, agent_name)
+
+        move = selected_agent.get_move(
             data["board"],
             data["center"],
             data["moves"]
