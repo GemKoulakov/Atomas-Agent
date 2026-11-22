@@ -162,6 +162,8 @@ public class Main {
         }
         System.out.println("GAME OVER");
         System.out.println(game);
+        System.out.println("EPISODE_SCORE=" + game.getScore());
+        
         if(closeOnGameOver){
             System.exit(0);
         }

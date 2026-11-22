@@ -1,9 +1,9 @@
-
 from flask import Flask, request
 from Agent import agent
 import logging
 
 app = Flask(__name__)
+agent_instances = {}
 
 log = logging.getLogger("werkzeug")
 log.setLevel(logging.ERROR)
@@ -14,12 +14,21 @@ def receive_data():
 
     try:
         agent_name= data["agent"]
-        selected_agent= getattr(agent, agent_name)
+        if agent_name not in agent_instances:
+            agent_class = getattr(agent, agent_name)
+            agent_instances[agent_name] = agent_class(
+                alpha=0.1,
+                gamma=0.99,
+                epsilon=0.1
+            )
+
+        selected_agent = agent_instances[agent_name]
 
         move = selected_agent.get_move(
             data["board"],
             data["center"],
-            data["moves"]
+            data["moves"],
+            data["score"]
         )
         return str(move), 200
 

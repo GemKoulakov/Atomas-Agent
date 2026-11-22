@@ -6,13 +6,6 @@ public class RandomAI implements AI {
     @Override
     public int getMove(State state) {
 
-        // This will be too quick to see without a pause
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
         // When placing elements onto the board, the number
         // of moves is equal to the number of elements on the
         // board.  For example, move 0 will place the new element

@@ -25,7 +25,8 @@ public class AgentAPI implements AI  {
         String json = "{\"agent\":\"" + agent +
                     "\",\"board\":" + board +
                     ",\"center\":" + CenterAtom +
-                    ",\"moves\":" + moves + "}";
+                    ",\"moves\":" + moves +
+                    ",\"score\":" + state.getScore() + "}";
         //System.out.println(json);
 
         HttpRequest request= HttpRequest.newBuilder()
