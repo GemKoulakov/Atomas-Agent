@@ -179,3 +179,90 @@ class SARSA:
             self.previous_board_length = length
     
             return action
+
+class Rollout:
+    def __init__(self, alpha, gamma, epsilon, depth):
+        self.alpha = alpha
+        self.gamma = gamma
+        self.epsilon = epsilon
+        self.depth= depth
+        
+    def get_move(self, board: list, center: int, moves: int, score):
+        state= (board, center)
+        return self.rollout_sim(state, moves, self.depth, score)
+                
+    def score_state(state, score):
+        max_atom= 0
+        
+        for atom in state[0]:
+            max_atom= max(max_atom, atom)
+            
+        board_length= len(state[0])
+
+        if board_length >= 19:
+            return -100
+
+        return score + max_atom - board_length
+    
+    def rollout_sim(self, state, moves, depth, score):
+        if depth <= 0:
+            actions= self.get_actions(state[0], state[1], moves)
+            
+            for action in actions:
+                board= self.commit(state, action)
+                center= self.generate(score)
+                moves= len(board)
+                if state[1] == -1:
+                    moves *= -1
+                return (self.rollout_sim((board, center), moves, depth-1), max_value)
+        else:
+            return self.score_state(state)
+        
+    def generate(self, score):
+        if (self.moveCounter - 2) % 20 == 0:
+            return -1
+
+        elif self.plusCounter >= 5:
+            self.plusCounter = 0
+            return 0
+
+        else:
+            r = random.random()
+
+            if score > 750 and r < 1 / 90:
+                return -2
+
+            r -= 1 / 90
+
+            if score > 1500 and r < 1 / 60:
+                return -3
+
+            r -= 1 / 60
+
+            if r < 1 / 6:
+                self.plusCounter = 0
+                return 0
+
+            r = random.random()
+
+            for element in self.elements:
+                if (0 < element < self.baseValue
+                        and r < 1 / (len(self.elements) * 3)):
+                    return element
+
+            bound_probability = 1 / self.bound
+
+            for i in range(1, self.bound):
+                if r < i * bound_probability:
+                    return self.baseValue + (i - 1)
+
+            return self.baseValue + self.bound - 1
+        
+    def get_actions(board, center, moves):
+        if moves < 0:
+            return [-1] + list(range(abs(moves) - 1))
+        elif center == -1:
+            return list(range(moves-1))
+        return list(range(moves))
+        
+         
