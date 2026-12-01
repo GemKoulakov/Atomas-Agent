@@ -1,6 +1,7 @@
 import random
+from Atomas import Atomas
 
-class HeuristicAgent:
+class HeuristicAgent: #only code made by partner
     def get_move(board: list, center: int, moves: int) -> int:
         """Choose a legal move using a simple heuristic."""
 
@@ -158,8 +159,14 @@ class SARSA:
 
         self.Q[state][action]= current_q + self.alpha * (reward + self.gamma * future_q - current_q)
 
-    def get_move(self, board: list, center: int, moves: int, score: int) -> int:
+    def get_move(self, game: Atomas) -> int:
             """Use SARSA to choose next move"""
+
+            board= game.board
+            center= game.center
+            moves= len(board)
+            if game.minus_flag:
+                moves *= -1
     
             length= len(board)
             max_atom= max(board, default=0)
@@ -186,83 +193,49 @@ class Rollout:
         self.gamma = gamma
         self.epsilon = epsilon
         self.depth= depth
-        
-    def get_move(self, board: list, center: int, moves: int, score):
-        state= (board, center)
-        return self.rollout_sim(state, moves, self.depth, score)
-                
-    def score_state(state, score):
+        self.game= None
+
+    def score_state(self, board):
         max_atom= 0
         
-        for atom in state[0]:
+        for atom in board:
             max_atom= max(max_atom, atom)
             
-        board_length= len(state[0])
+        board_length= len(board)
 
         if board_length >= 19:
             return -100
 
-        return score + max_atom - board_length
-    
-    def rollout_sim(self, state, moves, depth, score):
-        if depth <= 0:
-            actions= self.get_actions(state[0], state[1], moves)
-            
-            for action in actions:
-                board= self.commit(state, action)
-                center= self.generate(score)
-                moves= len(board)
-                if state[1] == -1:
-                    moves *= -1
-                return (self.rollout_sim((board, center), moves, depth-1), max_value)
-        else:
-            return self.score_state(state)
-        
-    def generate(self, score):
-        if (self.moveCounter - 2) % 20 == 0:
-            return -1
+        return max_atom-board_length
 
-        elif self.plusCounter >= 5:
-            self.plusCounter = 0
-            return 0
-
-        else:
-            r = random.random()
-
-            if score > 750 and r < 1 / 90:
-                return -2
-
-            r -= 1 / 90
-
-            if score > 1500 and r < 1 / 60:
-                return -3
-
-            r -= 1 / 60
-
-            if r < 1 / 6:
-                self.plusCounter = 0
-                return 0
-
-            r = random.random()
-
-            for element in self.elements:
-                if (0 < element < self.baseValue
-                        and r < 1 / (len(self.elements) * 3)):
-                    return element
-
-            bound_probability = 1 / self.bound
-
-            for i in range(1, self.bound):
-                if r < i * bound_probability:
-                    return self.baseValue + (i - 1)
-
-            return self.baseValue + self.bound - 1
-        
-    def get_actions(board, center, moves):
+    def get_actions(self, center, moves):
         if moves < 0:
-            return [-1] + list(range(abs(moves) - 1))
+            return [-1] + list(range(abs(moves)))
         elif center == -1:
-            return list(range(moves-1))
+            return list(range(moves))
         return list(range(moves))
+
+    def get_move(self, board: list, center: int, moves: int, score: int, movecount: int, pluscount: int) -> int:
+        self.game= Atomas(board, center, moves, score, movecount, pluscount)
+        actions= self.get_actions(center, moves)
+        return self.rollout_sim(self.game, actions, self.depth)       
+                
+    def rollout_sim(self, game, actions, depth):
+        if depth == 0:
+            return (None, self.score_state(game.board))
+        else:
+            best_value= -float("inf")
+            best_action= None
+            for action in actions:
+                gameState = game
+                gameState.simulate_move(action)
+                next_actions= self.get_actions(gameState.center, gameState.moves)
+                value= self.rollout_sim(gameState, next_actions, depth - 1)
+                if value > best_value:
+                    best_value= value
+                    best_action= action
+            return (best_action, best_value)
+            
+    
         
          
