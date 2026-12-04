@@ -120,6 +120,10 @@ class Atomas:
                 self.merge()
                 self.center= self.get_random_atom()
             self.update_counters
+        if len(self.board) >= 19:
+            return False
+        else:
+            return True
                 
     def merge(self):
         i= 0
@@ -155,7 +159,8 @@ class Atomas:
 
                     self.score += self.update_score(False, left, middle, right, 1)
 
-                    i = self.chain(i)
+                    self.chain(i)
+                    i = 0
             elif self.board[i] == -2:
                 left_index = (i - 1) % len(self.board)
                 right_index = (i + 1) % len(self.board)
@@ -191,7 +196,8 @@ class Atomas:
 
                 self.score += self.update_score(True, left, middle, right, 1)
 
-                i = self.chain(i)
+                self.chain(i)
+                i = 0
             i+= 1
         
     def chain(self, i, chain_length=2):
@@ -227,7 +233,6 @@ class Atomas:
                 i+=x
 
                 return self.chain(i, chain_length + 1)
-        return i
 
     def update_counters(self):
         self.movecount+= 1
@@ -238,4 +243,10 @@ class Atomas:
 
         if self.movecount % BOUND_INCREASE_MOVES == 0:
             self.bound += 1
+
+    def get_moves(self):
+        if self.minus_flag:
+            return [-1] + list(range(len(self.board)))
+        else:
+            return list(range(len(self.board)))
             

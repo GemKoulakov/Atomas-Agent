@@ -1,4 +1,6 @@
 import random
+import copy
+
 from Atomas import Atomas
 
 class HeuristicAgent: #only code made by partner
@@ -188,54 +190,111 @@ class SARSA:
             return action
 
 class Rollout:
-    def __init__(self, alpha, gamma, epsilon, depth):
-        self.alpha = alpha
-        self.gamma = gamma
-        self.epsilon = epsilon
+    def __init__(self, depth):
         self.depth= depth
-        self.game= None
 
-    def score_state(self, board):
-        max_atom= 0
-        
-        for atom in board:
-            max_atom= max(max_atom, atom)
-            
-        board_length= len(board)
+    def score_state(self, game):
+        board_length= len(game.board)
+
+        pluscount=0
+        for atom in game.board:
+            if atom == 0:
+                pluscount+=1
 
         if board_length >= 19:
             return -100
 
-        return max_atom-board_length
+        return -board_length-pluscount
 
-    def get_actions(self, center, moves):
-        if moves < 0:
-            return [-1] + list(range(abs(moves)))
-        elif center == -1:
-            return list(range(moves))
-        return list(range(moves))
-
-    def get_move(self, board: list, center: int, moves: int, score: int, movecount: int, pluscount: int) -> int:
-        self.game= Atomas(board, center, moves, score, movecount, pluscount)
-        actions= self.get_actions(center, moves)
-        return self.rollout_sim(self.game, actions, self.depth)       
+    def get_move(self, game: Atomas) -> int:
+        actions= game.get_moves()
+        return self.rollout_sim(game, actions, self.depth)       
                 
     def rollout_sim(self, game, actions, depth):
         if depth == 0:
-            return (None, self.score_state(game.board))
+            return (None, self.score_state(game))
+        elif self.score_state(game) == -100:
+            return (0, -100)
         else:
             best_value= -float("inf")
             best_action= None
             for action in actions:
-                gameState = game
-                gameState.simulate_move(action)
-                next_actions= self.get_actions(gameState.center, gameState.moves)
-                value= self.rollout_sim(gameState, next_actions, depth - 1)
+                total_value = 0
+                samples= (2*depth)-1
+                for _ in range(samples):
+                    gameState = copy.deepcopy(game)
+                    gameState.act(action)
+
+                    next_actions = gameState.get_moves()
+                    value = self.rollout_sim(gameState, next_actions, depth - 1)[1]
+
+                    total_value += value
+
+                average_value = total_value / samples
                 if value > best_value:
                     best_value= value
                     best_action= action
             return (best_action, best_value)
-            
-    
+
+class Beam:
+    def __init__(self, depth, beam):
+        self.beam= beam
+        self.depth= depth
+
+    def score_state(self, game):
+        board_length= len(game.board)
         
-         
+        pluscount=0
+        for atom in game.board:
+            if atom == 0:
+                pluscount+=1
+
+        if board_length >= 19:
+            return -100
+
+        return -board_length-pluscount
+
+    def get_move(self, game: Atomas) -> int:
+        actions= game.get_moves()
+        return self.beam_sim(game, actions, self.depth)       
+                
+    def beam_sim(self, game, actions, depth):
+        if depth == 0 or not actions:
+            return (None, self.score_state(game))
+        elif self.score_state(game) == -100:
+            return (0, -100)
+        else:
+            
+            best_value = -float("inf")
+            best_action = None
+            beam_list = []
+
+            for action in actions:
+                gameState = copy.deepcopy(game)
+                gameState.act(action)
+
+                score = self.score_state(gameState)
+                beam_list.append((gameState, score, action))
+
+            beam_list.sort(key=lambda item: item[1], reverse=True)
+            beam_list = beam_list[:self.beam]
+
+            for state, _, action in beam_list:
+                samples = (2 * depth) - 1
+                total_value = 0
+
+                for _ in range(samples):
+                    next_actions = state.get_moves()
+                    value = self.beam_sim(state, next_actions, depth - 1)[1]
+                    total_value += value
+
+                average_value = total_value / samples
+
+                if average_value > best_value:
+                    best_value = average_value
+                    best_action = action
+
+            return (best_action, best_value)
+        
+class MCTS:
+    pass

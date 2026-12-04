@@ -1,15 +1,16 @@
 import pygame
 import sys
 import os
+import time
 import math
 
 from Atomas import Atomas
-from Agent import SARSA as agent
+from Agent import Beam as agent
 
 pygame.init()
 
 game= Atomas()
-agent= agent(alpha=0.1, epsilon=0.1, gamma=0.99)
+agent= agent(depth=4, beam=5)
 
 WIDTH, HEIGHT = 500, 600
 
@@ -98,6 +99,7 @@ def draw_board(surface, board, center):
 
 def main():
     running= True
+    status= True
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -106,11 +108,15 @@ def main():
         screen.fill((74, 41, 44))
 
         draw_board(screen, game.board, game.center)
+        if status:
+            move= agent.get_move(game)
+            status= game.act(move[0])
+            #time.sleep(1)
+        else:
+            print(f"Game Over: {game.score}")
 
         pygame.display.flip()
         clock.tick(60)
-
-        agent.get_move(game)
 
     pygame.quit()
     sys.exit()
