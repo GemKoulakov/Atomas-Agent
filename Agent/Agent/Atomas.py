@@ -42,9 +42,13 @@ class Atomas:
         self.center = self.get_random_atom()
 
     def get_random_atom(self):
+        self.update_counters()
+
+        # Guarenteed Minus chance
         if (self.movecount - 2) % N_MOVES_NO_MINUS == 0:
             return -1
 
+        # Guarenteed Plus chance
         if self.pluscount >= MAX_MOVES_NO_PLUS:
             self.pluscount = 0
             return 0
@@ -119,7 +123,6 @@ class Atomas:
                 self.board.insert(action, self.center)
                 self.merge()
                 self.center= self.get_random_atom()
-            self.update_counters
         if len(self.board) >= 19:
             return False
         else:
@@ -249,4 +252,6 @@ class Atomas:
             return [-1] + list(range(len(self.board)))
         else:
             return list(range(len(self.board)))
-            
+
+    def __str__(self):
+        return f"Board: {self.board} \nCenter: {self.center}"

@@ -5,12 +5,13 @@ import time
 import math
 
 from Atomas import Atomas
-from Agent import Beam as agent
+from Agent import Rollout as agent
 
 pygame.init()
 
 game= Atomas()
-agent= agent(depth=4, beam=5)
+agent= agent(depth=3, width=2500)
+DELAY= 0
 
 WIDTH, HEIGHT = 500, 600
 
@@ -109,11 +110,15 @@ def main():
 
         draw_board(screen, game.board, game.center)
         if status:
+            start_time= time.perf_counter()
             move= agent.get_move(game)
             status= game.act(move[0])
-            #time.sleep(1)
+            elapsed= time.perf_counter() - start_time
+            print(game)
+            time.sleep(max(0, DELAY - elapsed))
         else:
             print(f"Game Over: {game.score}")
+            running= False
 
         pygame.display.flip()
         clock.tick(60)
