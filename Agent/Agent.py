@@ -196,33 +196,61 @@ class Rollout:
         self.width= width
 
     def score_state(self, game):
-        board_length= len(game.board)
+        board = game.board
+        n = len(board)
 
-        if board_length >= 19:
+        if n >= 19:
             return -10000
 
-        min_atom= 0
-        for i in range(board_length):
-            if game.board[i] >= 1:
-                min_atom= min(min_atom,game.board[i])
+        clustering_bonus = 0.0
+        mergeing_potential = 0.0
+        best_merge = 0.0
 
-        min_atom-= 1
+        visited_cores = set()
 
-        # similar clustering bonus
-        clustering_bonus = 0
-        match_bonus= 0
-        for i in range(board_length):
-            a = game.board[i] - min_atom
-            b = game.board[(i + 1) % board_length] - min_atom
+        for i in range(n):
+            a = board[i]
+            b = board[(i + 1) % n]
 
-            clustering_bonus+= min(a, b)/(1 + abs(a - b))
+            if a > 0 and b > 0:
+                clustering_bonus += min(a, b) / (1.0 + abs(a - b))
 
-            if a > 0 and a == b:
-                match_bonus += a ** 2
-            
-        clustering_bonus += match_bonus
+                #merge counter
+                if a == b and i not in visited_cores:
+                    steps = 1
+                    total_value = 2.0 * a
+                    visited_cores.add(i)
 
-        return (clustering_bonus)/(((1 + math.sqrt(5))/2) ** max(1,board_length-5))
+                    while steps < (n // 2):
+                        left = (i - steps) % n
+                        right = (i + 1 + steps) % n
+                        if left != right:
+                            left_val = board[left]
+                            right_val = board[right]
+
+                            if left_val > 0 and left_val == right_val:
+                                steps += 1
+                                total_value += 2.0 * left_val
+                            else:
+                                break
+                        else:
+                            break
+
+                    run = (steps ** 2) * total_value
+                    mergeing_potential += run
+                    if run > best_merge:
+                        best_merge = run
+
+        merge_score = clustering_bonus + mergeing_potential
+
+        length_score = (max(1, 19 - n) ** 2) * (1.25 ** max(0, n - 13))
+
+        merge_feed = 1.0 + 0.02 * math.log1p(best_merge)
+        
+        phi = (1.0 + math.sqrt(5.0)) / 2.0
+        decay = phi ** max(1, n - 5)
+
+        return ((merge_score * length_score * merge_feed) / decay)
 
     def get_move(self, game: Atomas) -> int:
         actions= game.get_moves()
@@ -242,19 +270,16 @@ class Rollout:
 
             gameState = copy.deepcopy(game)
             gameState.act(action)
-            board_reduction= max(0, len(game.board) - len(gameState.board))
 
             value = self.random_playout(gameState, self.depth - 1)
-            # panic mode
-            value += board_reduction * max(1, len(game.board)-12)
 
             totals[action] = totals.get(action, 0) + value
             counts[action] = counts.get(action, 0) + 1
 
-        best_action = max(
-            counts,
-            key=lambda a: totals[a] / counts[a]
-        )
+            best_action = max(
+                counts,
+                key=lambda a: totals[a] / counts[a]
+            )
 
         best_value = totals[best_action] / counts[best_action]
 

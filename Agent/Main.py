@@ -10,7 +10,7 @@ from Agent import Rollout as agent
 pygame.init()
 
 game= Atomas()
-agent= agent(depth=3, width=2500)
+agent= agent(depth=2, width=10000)
 DELAY= 0
 
 WIDTH, HEIGHT = 500, 600

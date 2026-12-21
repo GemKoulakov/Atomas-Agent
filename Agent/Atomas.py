@@ -250,8 +250,10 @@ class Atomas:
     def get_moves(self):
         if self.minus_flag:
             return [-1] + list(range(len(self.board)))
-        else:
+        elif len(self.board) > 0:
             return list(range(len(self.board)))
+        else:
+            return [0]
 
     def __str__(self):
         return f"Board: {self.board} \nCenter: {self.center}"
