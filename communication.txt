@@ -1,4 +1,0 @@
-The API is finished, you can begin working on the agent in agent.py
-The current setup just returns 0
-
-To run API, first run API.py followed by Main.java
